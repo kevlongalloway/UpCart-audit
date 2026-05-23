@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UpCart — User Audit</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #ffffff;
+    color: #222222;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .site-header {
+    background: #f0f0f0;
+    border-bottom: 1px solid #cccccc;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo { font-size: 15px; font-weight: bold; color: #222; }
+  .badge { font-size: 12px; color: #666; }
+
+  .hero {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 36px 20px 28px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .eyebrow { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+
+  .hero h1 { font-size: 24px; font-weight: bold; margin-bottom: 10px; color: #111; }
+  .hero h1 em { font-style: normal; }
+  .hero p { font-size: 14px; color: #444; }
+
+  .instructions {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #888;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #eeeeee;
+  }
+
+  .step:last-child { border-bottom: none; }
+  .step-num { font-size: 12px; color: #999; padding-top: 2px; }
+  .step-body h3 { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+  .step-body p { font-size: 13px; color: #555; }
+
+  .card-info {
+    margin-top: 10px;
+    background: #f7f7f7;
+    border: 1px solid #ddd;
+    border-left: 3px solid #aaa;
+    padding: 10px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.9;
+    color: #333;
+  }
+
+  .card-info strong { color: #888; font-weight: normal; display: inline-block; width: 60px; }
+
+  .cta-block {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .cta-block p { font-size: 13px; color: #555; flex: 1; min-width: 180px; }
+
+  .btn-start {
+    display: inline-block;
+    background: #333333;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 10px 22px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .btn-start:hover { background: #111; }
+
+  .form-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  .form-title { font-size: 20px; font-weight: bold; margin-bottom: 6px; }
+  .form-subtitle { font-size: 13px; color: #666; margin-bottom: 30px; }
+
+  .form-section { margin-bottom: 32px; }
+
+  .form-section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .form-section-num { font-size: 11px; color: #999; }
+  .form-section-title { font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; color: #333; }
+
+  .field { margin-bottom: 18px; }
+
+  label { display: block; font-size: 13px; font-weight: bold; color: #222; margin-bottom: 5px; }
+  label .hint { font-weight: normal; color: #888; font-size: 12px; margin-left: 4px; }
+
+  input[type="text"],
+  input[type="email"],
+  select,
+  textarea {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #cccccc;
+    border-radius: 3px;
+    padding: 8px 10px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: #222;
+    outline: none;
+    appearance: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  select:focus,
+  textarea:focus { border-color: #888; }
+
+  textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+    cursor: pointer;
+  }
+
+  .check-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+  .check-pill { display: flex; align-items: center; cursor: pointer; }
+  .check-pill input { display: none; }
+  .check-pill span {
+    display: inline-block;
+    padding: 5px 12px;
+    font-size: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 3px;
+    background: #fafafa;
+    color: #555;
+    user-select: none;
+  }
+  .check-pill input:checked + span { background: #e8e8e8; border-color: #888; color: #222; }
+
+  .slider-field { margin-bottom: 18px; }
+
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #dddddd;
+    border: none;
+    border-radius: 2px;
+    outline: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #555555;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #aaa;
+  }
+
+  .slider-row input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #555555;
+    cursor: pointer;
+    border: 2px solid #fff;
+  }
+
+  .slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 3px; }
+
+  .slider-val { font-size: 13px; font-weight: bold; color: #333; min-width: 20px; text-align: right; }
+
+  .radio-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+
+  .radio-pill { cursor: pointer; }
+  .radio-pill input { display: none; }
+  .radio-pill span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #cccccc;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #666;
+    background: #fafafa;
+  }
+  .radio-pill input:checked + span { background: #444; border-color: #444; color: #fff; }
+
+  .yesno-row { display: flex; gap: 6px; margin-top: 5px; }
+
+  .yesno-pill { cursor: pointer; }
+  .yesno-pill input { display: none; }
+  .yesno-pill span {
+    display: inline-block;
+    padding: 6px 18px;
+    font-size: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 3px;
+    color: #555;
+    background: #fafafa;
+  }
+  .yesno-pill input:checked + span { background: #e8e8e8; border-color: #888; color: #222; }
+
+  .divider { border: none; border-top: 1px solid #ddd; margin: 24px 0; }
+
+  .submit-block { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 16px; }
+  .submit-note { font-size: 12px; color: #888; }
+
+  button[type="submit"] {
+    background: #333;
+    color: #fff;
+    border: none;
+    padding: 10px 28px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  button[type="submit"]:hover { background: #111; }
+
+  footer {
+    border-top: 1px solid #ddd;
+    padding: 16px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: #aaa;
+  }
+
+  @media (max-width: 600px) {
+    .cta-block { flex-direction: column; }
+    .btn-start { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Up<span>Cart</span></div>
+  <div class="badge">Beta Audit · 2026</div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="eyebrow">User Testing Session</div>
+  <h1>Help us build<br><em>a better UpCart.</em></h1>
+  <p>You've been selected to do a structured audit of UpCart's onboarding and store-editing experience. Your honest, detailed feedback shapes what we build next. This takes roughly 20–30 minutes.</p>
+</section>
+
+<!-- Instructions -->
+<section class="instructions">
+  <div class="section-label">Before You Begin — Instructions</div>
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <h3>Create your account using a real email</h3>
+        <p>Go through the full signup wizard at upcart.online. Use a real email address — you'll need it to log back in. Your account will be on the free trial plan.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <h3>Use the test card when prompted for payment</h3>
+        <p>The free trial requires a card on file. Use the dummy Stripe test card below — no real charge will occur.</p>
+        <div class="card-info">
+          <strong>Number</strong> 4242 4242 4242 4242<br>
+          <strong>Expires</strong> 05/29<br>
+          <strong>CVV</strong> 000<br>
+          <strong>Zip</strong> 30087
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <h3>Try it on whatever devices you have</h3>
+        <p>Phone, tablet, desktop — use as many as you can. Each device experience matters. Note where things break, feel off, or work well.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <h3>Access the dashboard and customize your store</h3>
+        <p>Log into your admin dashboard at dashboard.upcart.online. Add a product, adjust your store settings, explore the theme options, and try to make the store feel like yours. Notice where you get stuck.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <h3>Look at your live storefront</h3>
+        <p>Your store gets its own subdomain (e.g. yourstore.upcart.online). Visit it as a customer would. Try to check out a product if possible.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-body">
+        <h3>Return here and complete this audit form</h3>
+        <p>Be specific. The more detail you give, the more useful your feedback is. There are no wrong answers.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-block">
+  <p>Ready? Click the button to open UpCart in a new tab. Come back here when you're done to fill out the audit.</p>
+  <a href="https://upcart.online" target="_blank" rel="noopener" class="btn-start">
+    <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 7h10M7 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Start Audit
+  </a>
+</div>
+
+<!-- Form -->
+<div class="form-wrap">
+  <h2 class="form-title">Audit Questionnaire</h2>
+  <p class="form-subtitle">Complete all sections. Sliders go from 1 (very difficult / strongly disagree) to 10 (very easy / strongly agree).</p>
+
+  <form action="https://formsubmit.co/kevlongalloway1999m@gmail.com" method="POST">
+
+    <!-- FormSubmit config -->
+    <input type="hidden" name="_subject" value="UpCart User Audit Submission">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_next" value="https://upcart.online">
+
+    <!-- ── SECTION 1: About You ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">01</span>
+        <span class="form-section-title">About You</span>
+      </div>
+
+      <div class="field">
+        <label>Your name <span class="hint">(optional)</span></label>
+        <input type="text" name="name" placeholder="First name is fine">
+      </div>
+
+      <div class="field">
+        <label>Email <span class="hint">so we can follow up if needed</span></label>
+        <input type="email" name="email" placeholder="your@email.com">
+      </div>
+
+      <div class="field">
+        <label>Which device(s) did you use during this audit?<span class="hint"> (select all that apply)</span></label>
+        <div class="check-group">
+          <label class="check-pill"><input type="checkbox" name="devices" value="Desktop / Laptop"><span>Desktop / Laptop</span></label>
+          <label class="check-pill"><input type="checkbox" name="devices" value="Smartphone"><span>Smartphone</span></label>
+          <label class="check-pill"><input type="checkbox" name="devices" value="Tablet"><span>Tablet</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Primary device used</label>
+        <select name="primary_device">
+          <option value="">Select one</option>
+          <option>Desktop / Laptop</option>
+          <option>Smartphone</option>
+          <option>Tablet</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Operating system / browser</label>
+        <select name="os_browser">
+          <option value="">Select closest match</option>
+          <option>macOS — Chrome</option>
+          <option>macOS — Safari</option>
+          <option>macOS — Firefox</option>
+          <option>Windows — Chrome</option>
+          <option>Windows — Edge</option>
+          <option>Windows — Firefox</option>
+          <option>iOS — Safari</option>
+          <option>iOS — Chrome</option>
+          <option>Android — Chrome</option>
+          <option>Android — Firefox</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>How would you describe your technical comfort level?</label>
+        <select name="tech_level">
+          <option value="">Select one</option>
+          <option>Non-technical — I rarely build or manage websites</option>
+          <option>Semi-technical — I've used platforms like Shopify or Squarespace</option>
+          <option>Technical — I build or manage sites regularly</option>
+          <option>Developer — I write code and build software</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Have you used a similar platform before?<span class="hint"> (Shopify, WooCommerce, Squarespace, etc.)</span></label>
+        <div class="yesno-row">
+          <label class="yesno-pill"><input type="radio" name="used_similar" value="Yes"><span>Yes</span></label>
+          <label class="yesno-pill"><input type="radio" name="used_similar" value="No"><span>No</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>If yes, which platform(s)?</label>
+        <input type="text" name="similar_platforms" placeholder="e.g. Shopify, Wix, WooCommerce">
+      </div>
+    </div>
+
+    <!-- ── SECTION 2: Landing Page & Signup ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">02</span>
+        <span class="form-section-title">Landing Page &amp; Signup Flow</span>
+      </div>
+
+      <div class="slider-field field">
+        <label>How clear was the landing page value proposition?<span class="hint"> Did you immediately understand what UpCart does?</span></label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="landing_clarity" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very unclear</span><span>Crystal clear</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How easy was it to find the signup button / get started?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="signup_findability" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Couldn't find it</span><span>Immediately obvious</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How smooth was the signup wizard overall?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="signup_smoothness" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Lots of friction</span><span>Completely smooth</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How long did the signup process feel?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="signup_length_feel" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Way too long</span><span>Just right</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How confident did you feel entering payment information?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="payment_confidence" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very uneasy</span><span>Fully confident</span></div>
+      </div>
+
+      <div class="field">
+        <label>What was confusing or unclear during signup?</label>
+        <textarea name="signup_confusing" placeholder="Describe anything that made you pause, re-read, or second-guess yourself..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Was the "provisioning" step (waiting for your store to be created) clear?</label>
+        <div class="yesno-row">
+          <label class="yesno-pill"><input type="radio" name="provisioning_clear" value="Yes"><span>Yes</span></label>
+          <label class="yesno-pill"><input type="radio" name="provisioning_clear" value="No"><span>No</span></label>
+          <label class="yesno-pill"><input type="radio" name="provisioning_clear" value="Didn't notice it"><span>Didn't notice it</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Notes on the signup / landing page experience</label>
+        <textarea name="signup_notes" placeholder="Anything else about the landing page or signup wizard..."></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION 3: Dashboard ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">03</span>
+        <span class="form-section-title">Admin Dashboard</span>
+      </div>
+
+      <div class="slider-field field">
+        <label>How easy was it to find and log into the dashboard?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="dashboard_access" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Couldn't find it</span><span>Instantly found it</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How intuitive was the dashboard layout on first view?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="dashboard_intuitiveness" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very disorienting</span><span>Immediately intuitive</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How easy was navigation between sections? (Products, Orders, Settings, etc.)</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="dashboard_nav" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very hard to navigate</span><span>Effortless</span></div>
+      </div>
+
+      <div class="field">
+        <label>Which sections of the dashboard did you visit?<span class="hint"> (select all that apply)</span></label>
+        <div class="check-group">
+          <label class="check-pill"><input type="checkbox" name="dashboard_sections" value="Products"><span>Products</span></label>
+          <label class="check-pill"><input type="checkbox" name="dashboard_sections" value="Orders"><span>Orders</span></label>
+          <label class="check-pill"><input type="checkbox" name="dashboard_sections" value="Settings"><span>Settings</span></label>
+          <label class="check-pill"><input type="checkbox" name="dashboard_sections" value="Discounts"><span>Discounts</span></label>
+          <label class="check-pill"><input type="checkbox" name="dashboard_sections" value="Shipping"><span>Shipping</span></label>
+          <label class="check-pill"><input type="checkbox" name="dashboard_sections" value="Theme / Store Design"><span>Theme / Store Design</span></label>
+          <label class="check-pill"><input type="checkbox" name="dashboard_sections" value="Stripe Connect"><span>Stripe / Payouts</span></label>
+        </div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How easy was it to add a product?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="add_product_ease" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very difficult</span><span>Very easy</span></div>
+      </div>
+
+      <div class="field">
+        <label>Did you upload a product image?</label>
+        <div class="yesno-row">
+          <label class="yesno-pill"><input type="radio" name="uploaded_image" value="Yes"><span>Yes</span></label>
+          <label class="yesno-pill"><input type="radio" name="uploaded_image" value="No"><span>No</span></label>
+        </div>
+      </div>
+
+      <div class="slider-field field">
+        <label>If you uploaded an image — how smooth was that process?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="image_upload_ease" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Broken / confusing</span><span>Seamless</span></div>
+      </div>
+
+      <div class="field">
+        <label>What was unclear or missing in the dashboard?</label>
+        <textarea name="dashboard_unclear" placeholder="Things you expected to find but couldn't, labels that didn't make sense, features you looked for..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>What actions did you want to take but couldn't figure out how?</label>
+        <textarea name="dashboard_blockers" placeholder="Be as specific as possible — e.g. 'I couldn't figure out how to reorder products' or 'I couldn't find where to change my store name'"></textarea>
+      </div>
+
+      <div class="field">
+        <label>What features do you wish the dashboard had?</label>
+        <textarea name="dashboard_wishlist" placeholder="Anything from analytics to bulk editing, custom domains, email notifications..."></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION 4: Store Editing & Themes ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">04</span>
+        <span class="form-section-title">Store Editing &amp; Themes</span>
+      </div>
+
+      <div class="slider-field field">
+        <label>How easy was it to customize your store's appearance?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="store_edit_ease" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Couldn't do it</span><span>Very easy</span></div>
+      </div>
+
+      <div class="field">
+        <label>Did you switch or explore different themes?</label>
+        <div class="yesno-row">
+          <label class="yesno-pill"><input type="radio" name="explored_themes" value="Yes"><span>Yes</span></label>
+          <label class="yesno-pill"><input type="radio" name="explored_themes" value="No"><span>No</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>How would you describe the theme options? (Mono, Minimal, Boutique, Bold, Studio)</label>
+        <select name="theme_rating">
+          <option value="">Select one</option>
+          <option>Too few — I needed more choices</option>
+          <option>About right</option>
+          <option>Plenty — I found one I liked</option>
+          <option>I didn't know themes existed / couldn't find them</option>
+        </select>
+      </div>
+
+      <div class="slider-field field">
+        <label>How well did the themes match what you'd want for a real store?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="theme_quality" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Didn't like any</span><span>Loved them</span></div>
+      </div>
+
+      <div class="field">
+        <label>What editing tools do you need that UpCart doesn't currently offer?</label>
+        <textarea name="editing_gaps" placeholder="e.g. color customization, font picker, logo upload, banner image, homepage sections, about page..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>What would you need to feel like this store is truly yours?</label>
+        <textarea name="ownership_gaps" placeholder="Think about branding, content, layout control, domain, etc."></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION 5: Storefront (Customer View) ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">05</span>
+        <span class="form-section-title">Your Live Storefront</span>
+      </div>
+
+      <div class="field">
+        <label>Did you visit your live storefront (yourstore.upcart.online)?</label>
+        <div class="yesno-row">
+          <label class="yesno-pill"><input type="radio" name="visited_storefront" value="Yes"><span>Yes</span></label>
+          <label class="yesno-pill"><input type="radio" name="visited_storefront" value="No"><span>No</span></label>
+        </div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How professional did your storefront look out of the box?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="storefront_look" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Looked unfinished</span><span>Looked polished</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How easy was it to navigate the storefront as a shopper?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="storefront_nav" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very confusing</span><span>Very clear</span></div>
+      </div>
+
+      <div class="field">
+        <label>Did you attempt a test checkout on your storefront?</label>
+        <div class="yesno-row">
+          <label class="yesno-pill"><input type="radio" name="attempted_checkout" value="Yes"><span>Yes</span></label>
+          <label class="yesno-pill"><input type="radio" name="attempted_checkout" value="No"><span>No</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>If yes — how was the checkout experience?</label>
+        <select name="checkout_experience">
+          <option value="">Select one</option>
+          <option>Worked perfectly</option>
+          <option>Minor issues but completed</option>
+          <option>Failed / errored out</option>
+          <option>Didn't try checkout</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>What issues did you notice on the storefront?</label>
+        <textarea name="storefront_issues" placeholder="Layout problems, broken elements, missing info, mobile issues, slow loading..."></textarea>
+      </div>
+
+      <div class="slider-field field">
+        <label>Would a real customer trust this storefront enough to buy from it?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="customer_trust" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Definitely not</span><span>Absolutely yes</span></div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 6: Mobile Experience ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">06</span>
+        <span class="form-section-title">Mobile Experience</span>
+      </div>
+
+      <div class="slider-field field">
+        <label>How well did the signup flow work on mobile?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="mobile_signup" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Broken on mobile</span><span>Worked perfectly</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How well did the dashboard work on mobile?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="mobile_dashboard" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Unusable</span><span>Fully usable</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How well did the storefront render on mobile?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="mobile_storefront" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Broken layout</span><span>Looks great</span></div>
+      </div>
+
+      <div class="field">
+        <label>Describe any specific mobile issues you encountered</label>
+        <textarea name="mobile_issues" placeholder="Text too small, buttons hard to tap, forms hard to fill, layout breaks, etc."></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION 7: Performance & Reliability ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">07</span>
+        <span class="form-section-title">Performance &amp; Reliability</span>
+      </div>
+
+      <div class="slider-field field">
+        <label>How fast did pages load overall?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="page_speed" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very slow</span><span>Instant</span></div>
+      </div>
+
+      <div class="field">
+        <label>Did you encounter any errors, crashes, or broken screens?</label>
+        <div class="yesno-row">
+          <label class="yesno-pill"><input type="radio" name="encountered_errors" value="Yes"><span>Yes</span></label>
+          <label class="yesno-pill"><input type="radio" name="encountered_errors" value="No"><span>No</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>If yes — describe what happened</label>
+        <textarea name="error_details" placeholder="What were you doing, what did you see, what page were you on..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Did anything feel buggy or inconsistent even if it didn't fully break?</label>
+        <textarea name="buggy_behaviors" placeholder="e.g. a save button that didn't seem to do anything, a field that reset unexpectedly, a spinner that ran too long..."></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION 8: Overall Impressions ── -->
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-num">08</span>
+        <span class="form-section-title">Overall Impressions</span>
+      </div>
+
+      <div class="slider-field field">
+        <label>Overall, how easy was the entire UpCart experience?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="overall_ease" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Very difficult</span><span>Very easy</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How confident are you that UpCart could power a real business?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="real_business_confidence" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Not at all</span><span>100% confident</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How does UpCart compare to platforms you've used before?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="platform_comparison" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Much worse</span><span>Much better</span></div>
+      </div>
+
+      <div class="slider-field field">
+        <label>How likely would you be to recommend UpCart to someone starting an online store?</label>
+        <div class="slider-row">
+          <input type="range" min="1" max="10" value="5" name="recommend_likelihood" oninput="this.nextElementSibling.textContent=this.value">
+          <span class="slider-val">5</span>
+        </div>
+        <div class="slider-labels"><span>Would not recommend</span><span>Highly recommend</span></div>
+      </div>
+
+      <div class="field">
+        <label>What is the single biggest problem with UpCart right now?</label>
+        <textarea name="biggest_problem" placeholder="Be direct. What's the one thing that would stop someone from using this?"></textarea>
+      </div>
+
+      <div class="field">
+        <label>What's the most impressive or promising thing about UpCart?</label>
+        <textarea name="biggest_strength" placeholder="What genuinely stood out in a good way?"></textarea>
+      </div>
+
+      <div class="field">
+        <label>What would need to be true for you to actually use UpCart for a real store?</label>
+        <textarea name="requirements_to_use" placeholder="Think about pricing, features, design, reliability, support, integrations..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Any other feedback, suggestions, or observations?</label>
+        <textarea name="open_feedback" style="min-height:120px" placeholder="Anything at all — no detail is too small."></textarea>
+      </div>
+    </div>
+
+    <div class="submit-block">
+      <p class="submit-note">Your response will be sent directly to the UpCart team.</p>
+      <button type="submit">Submit Audit &rarr;</button>
+    </div>
+
+  </form>
+</div>
+
+<footer>
+  &copy; 2026 Nolvek / UpCart &nbsp;·&nbsp; Beta User Testing
+</footer>
+
+</body>
+</html>
