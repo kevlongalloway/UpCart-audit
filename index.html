@@ -278,6 +278,21 @@
   }
 
   button[type="submit"]:hover { background: #111; }
+  button[type="submit"]:disabled { background: #888; cursor: not-allowed; }
+
+  .form-message {
+    display: none;
+    margin-top: 24px;
+    padding: 24px 28px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #f7f7f7;
+  }
+  .form-message.success { border-color: #2e7d32; background: #f1f8f2; }
+  .form-message.error { border-color: #c62828; background: #fdf3f3; }
+  .form-message.visible { display: block; }
+  .form-message h3 { font-size: 16px; font-weight: bold; margin-bottom: 8px; color: #222; }
+  .form-message p { font-size: 13px; color: #444; line-height: 1.5; }
 
   footer {
     border-top: 1px solid #ddd;
@@ -385,13 +400,12 @@
   <h2 class="form-title">Audit Questionnaire</h2>
   <p class="form-subtitle">Complete all sections. Sliders go from 1 (very difficult / strongly disagree) to 10 (very easy / strongly agree).</p>
 
-  <form action="https://formsubmit.co/kevlongalloway1999m@gmail.com" method="POST">
+  <form id="auditForm" action="https://formsubmit.co/ajax/kevlongalloway1999m@gmail.com" method="POST">
 
     <!-- FormSubmit config -->
     <input type="hidden" name="_subject" value="UpCart User Audit Submission">
     <input type="hidden" name="_captcha" value="false">
     <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_next" value="https://upcart.online">
 
     <!-- ── SECTION 1: About You ── -->
     <div class="form-section">
@@ -899,8 +913,63 @@
       <button type="submit">Submit Audit &rarr;</button>
     </div>
 
+    <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+
   </form>
 </div>
+
+<script>
+  (function () {
+    var form = document.getElementById('auditForm');
+    var messageBox = document.getElementById('formMessage');
+    var submitBtn = form.querySelector('button[type="submit"]');
+
+    function showMessage(type, title, body) {
+      messageBox.className = 'form-message visible ' + type;
+      messageBox.innerHTML = '<h3></h3><p></p>';
+      messageBox.querySelector('h3').textContent = title;
+      messageBox.querySelector('p').textContent = body;
+      messageBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      var data = new FormData(form);
+
+      fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Submission failed');
+          return response.json();
+        })
+        .then(function () {
+          form.querySelectorAll('.form-section, .submit-block').forEach(function (el) {
+            el.style.display = 'none';
+          });
+          showMessage(
+            'success',
+            'Form submitted — thank you for your feedback.',
+            'Your responses have been sent to the UpCart team. We appreciate the time you took to share your experience.'
+          );
+        })
+        .catch(function () {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'Submit Audit &rarr;';
+          showMessage(
+            'error',
+            'Something went wrong.',
+            'We could not submit your response. Please check your connection and try again.'
+          );
+        });
+    });
+  })();
+</script>
 
 <footer>
   &copy; 2026 Nolvek / UpCart &nbsp;·&nbsp; Beta User Testing
